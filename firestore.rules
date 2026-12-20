@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function myDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function hasProfile() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function isAdmin() {
+      return hasProfile() && myDoc().data.role == 'admin';
+    }
+    function isStaff() {
+      return hasProfile() && myDoc().data.role == 'staff';
+    }
+    function isVerified() {
+      return request.auth.token.email_verified == true;
+    }
+    function isTheAdminEmail() {
+      return request.auth.token.email == 'z.reyes.556035@umindanao.edu.ph' && isVerified();
+    }
+    function isTheStaffEmail() {
+      return request.auth.token.email == 'zyramayreyes12@gmail.com' && isVerified();
+    }
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() &&
+        ((request.auth.uid == uid &&
+          (request.resource.data.role == 'user' ||
+           (request.resource.data.role == 'admin' && isTheAdminEmail()) ||
+           (request.resource.data.role == 'staff' && isTheStaffEmail()))) ||
+         isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    match /services/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /requests/{id} {
+      allow read: if hasProfile() &&
+        (isAdmin() || isStaff() ||
+         resource.data.department == myDoc().data.department);
+      allow create: if hasProfile() &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.department == myDoc().data.department &&
+        request.resource.data.status == 'Received';
+      // Admin: can change anything.
+      allow update: if isAdmin();
+
+      // Staff: only advance job status; Done requires an uploaded proof.
+      allow update: if isStaff() &&
+        changedOnly(['status', 'completedAt', 'hasProof']) &&
+        ((resource.data.status == 'Received' &&
+          request.resource.data.status == 'On the way') ||
+         (resource.data.status == 'On the way' &&
+          request.resource.data.status == 'Done' &&
+          request.resource.data.hasProof == true &&
+          exists(/databases/$(database)/documents/proofs/$(id))));
+
+      // Customer: one optional rating after the job is Done.
+      allow update: if signedIn() &&
+        resource.data.status == 'Done' &&
+        (!('rating' in resource.data) || resource.data.rating == null) &&
+        changedOnly(['rating', 'feedback', 'ratedAt']) &&
+        request.resource.data.rating is int &&
+        request.resource.data.rating >= 1 &&
+        request.resource.data.rating <= 5 &&
+        request.resource.data.feedback is string &&
+        request.resource.data.feedback.size() <= 1000 &&
+        request.resource.data.ratedAt == request.time &&
+        resource.data.uid == request.auth.uid;
+    }
+
+    match /proofs/{id} {
+      allow read: if hasProfile() &&
+        (isAdmin() || isStaff() ||
+         get(/databases/$(database)/documents/requests/$(id)).data.department
+           == myDoc().data.department);
+      allow create, update: if isStaff() &&
+        get(/databases/$(database)/documents/requests/$(id)).data.status
+          == 'On the way' &&
+        request.resource.data.keys().hasOnly(['url', 'by', 'at']) &&
+        request.resource.data.url is string &&
+        request.resource.data.url.size() > 0 &&
+        request.resource.data.url.size() < 2048 &&
+        request.resource.data.url.matches(
+          'https://res[.]cloudinary[.]com/[^/]+/image/upload/.*'
+        ) &&
+        request.resource.data.by == request.auth.uid &&
+        request.resource.data.at is timestamp;
+    }
+  }
+}

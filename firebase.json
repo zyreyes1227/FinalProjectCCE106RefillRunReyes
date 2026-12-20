@@ -1,0 +1,1 @@
+{"firestore":{"rules":"firestore.rules"},"flutter":{"platforms":{"android":{"default":{"projectId":"refillrunmobile","appId":"1:956598144264:android:0e334a01a6620bebf6b0bd","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"refillrunmobile","configurations":{"android":"1:956598144264:android:0e334a01a6620bebf6b0bd"}}}}}}

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "956598144264",
+    "project_id": "refillrunmobile",
+    "storage_bucket": "refillrunmobile.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:956598144264:android:0e334a01a6620bebf6b0bd",
+        "android_client_info": {
+          "package_name": "com.example.refillrun_mobile"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "956598144264-d8h3mnl64i4ian5979nopmb59pgo2ojr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.refillrun_mobile",
+            "certificate_hash": "03059ced1657509477a34fefdfb9d86605337a88"
+          }
+        },
+        {
+          "client_id": "956598144264-crplt391esaedhorcp16n0f3c37aqg3c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCttiVNRhwI2H_2u38foGg8G1Sg7jYO_RQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "956598144264-crplt391esaedhorcp16n0f3c37aqg3c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
